@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UdhaarFlow AI — Voice-First Business Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo-orb">⚡</div>
+        <div>
+          <h1>UdhaarFlow <span class="badge">AI</span></h1>
+          <p class="subtitle">Gupta Kirana Store</p>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="overview">
+          <span>📊</span> Overview
+        </button>
+        <button class="nav-item" data-tab="khata">
+          <span>📒</span> Smart Khata
+          <span id="navUdhaarBadge" class="nav-badge">1</span>
+        </button>
+        <button class="nav-item" data-tab="inventory">
+          <span>📦</span> Inventory
+          <span id="navLowBadge" class="nav-badge danger">2</span>
+        </button>
+        <button class="nav-item" data-tab="whatsapp">
+          <span>💬</span> WhatsApp Studio
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="voice-tip-card">
+          <div class="tip-title">🎙️ Wispr-Style Voice</div>
+          <p>Kisi bhi tab mein upar wala mic dabao aur Hinglish mein bolo — dashboard auto-update hoga.</p>
+        </div>
+        <button id="resetBtn" class="btn btn-ghost full-width">↺ Reset Demo Data</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">Business Overview</h2>
+          <p class="subtitle" id="todayDate"></p>
+        </div>
+
+        <div class="topbar-actions">
+          <select id="langSelect" class="select-input" title="Voice Language">
+            <option value="en-IN">Hinglish / EN</option>
+            <option value="hi-IN">Hindi (भारत)</option>
+          </select>
+          <button id="briefingBtn" class="btn btn-secondary">🔊 Voice Briefing</button>
+          <button id="quickMicBtn" class="btn btn-primary">🎙️ Bolke Entry Karo</button>
+        </div>
+      </header>
+
+      <!-- Global Voice Command Strip (Always Accessible) -->
+      <section class="voice-strip card">
+        <div class="voice-top">
+          <button id="micBtn" class="mic-btn" aria-label="Start Voice">
+            <span>🎙️</span>
+            <span class="pulse-ring"></span>
+          </button>
+
+          <div class="voice-center">
+            <div class="status-row">
+              <span id="statusDot" class="dot"></span>
+              <span id="voiceStatus">Ready — Mic dabao ya neeche se demo try karo</span>
+            </div>
+            <div id="liveTranscript" class="transcript-box">
+              "Ramesh ne 500 ka atta liya, 300 cash diya aur 200 udhaar likh do..."
+            </div>
+          </div>
+        </div>
+
+        <div class="voice-bottom">
+          <div class="manual-input-row">
+            <input type="text" id="manualInput" placeholder="Ya yahan Hinglish mein type karke Enter dabao..." />
+            <button id="processBtn" class="btn btn-primary">Run AI →</button>
+          </div>
+          <div class="presets">
+            <span class="preset-label">Live Demos:</span>
+            <button class="chip" data-cmd="Ramesh ne 500 ka atta liya, 300 cash diya aur 200 udhaar likh do">🧾 Split Sale</button>
+            <button class="chip" data-cmd="Suresh ne apna 400 udhaar cash jama kar diya">💰 Udhaar Paid</button>
+            <button class="chip" data-cmd="Anita ne 2 packet chini aur 1 tel liya 350 rupaye cash">🛒 Stock Sale</button>
+            <button class="chip" data-cmd="20 kilo chawal stock mein add kar do">📦 Restock</button>
+          </div>
+        </div>
+
+        <!-- AI Intent Extraction Pipeline -->
+        <div id="aiPipeline" class="pipeline hidden">
+          <span class="ai-pill">✨ AI Extracted</span>
+          <span id="pipelineSummary" class="pipeline-summary"></span>
+          <div id="pipelineTags" class="pipeline-tags"></div>
+        </div>
+      </section>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="tab-view active">
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card card">
+            <span class="kpi-label">Aaj ki Total Sale</span>
+            <h2 id="kpiSales">₹0</h2>
+            <span class="kpi-trend positive">↑ Live synced</span>
+          </div>
+          <div class="kpi-card card">
+            <span class="kpi-label">Cash / UPI Collected</span>
+            <h2 id="kpiCash">₹0</h2>
+            <span class="kpi-trend positive">In hand</span>
+          </div>
+          <div class="kpi-card card">
+            <span class="kpi-label">Pending Udhaar</span>
+            <h2 id="kpiUdhaar" class="text-warning">₹0</h2>
+            <span class="kpi-trend warning">Active Khata</span>
+          </div>
+          <div class="kpi-card card">
+            <span class="kpi-label">Low Stock Alerts</span>
+            <h2 id="kpiLowStock" class="text-danger">0</h2>
+            <span class="kpi-trend danger">Needs reorder</span>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+          <div class="card panel">
+            <div class="panel-header">
+              <h3>📈 7-Day Sales & Cashflow Trend</h3>
+              <span class="panel-meta">Today updates live</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="salesChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card panel">
+            <div class="panel-header">
+              <h3>🍩 Cash vs Udhaar Ratio</h3>
+              <span class="panel-meta">Live split</span>
+            </div>
+            <div class="chart-box donut-box">
+              <canvas id="splitChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity + Quick Alerts -->
+        <div class="overview-bottom">
+          <div class="card panel">
+            <div class="panel-header">
+              <h3>🕒 Recent Entries</h3>
+              <button class="link-btn" onclick="switchTab('khata')">View Full Khata →</button>
+            </div>
+            <div id="recentActivity" class="activity-list"></div>
+          </div>
+
+          <div class="card panel">
+            <div class="panel-header">
+              <h3>⚠️ Low Stock Radar</h3>
+              <button class="link-btn" onclick="switchTab('inventory')">Manage Stock →</button>
+            </div>
+            <div id="lowStockRadar" class="activity-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SMART KHATA -->
+      <section id="tab-khata" class="tab-view">
+        <div class="card panel">
+          <div class="panel-header wrap">
+            <div>
+              <h3>📒 Smart Khata Ledger</h3>
+              <span class="panel-meta" id="ledgerCount">0 entries</span>
+            </div>
+            <div class="filter-bar">
+              <input type="text" id="khataSearch" placeholder="🔍 Customer search karo..." />
+              <select id="khataFilter" class="select-input">
+                <option value="all">All Entries</option>
+                <option value="udhaar">Pending Udhaar Only</option>
+                <option value="paid">Fully Paid Only</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Items / Details</th>
+                  <th>Cash</th>
+                  <th>Udhaar</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: INVENTORY MANAGER -->
+      <section id="tab-inventory" class="tab-view">
+        <div class="card panel">
+          <div class="panel-header wrap">
+            <div>
+              <h3>📦 Live Inventory Manager</h3>
+              <span class="panel-meta">Voice sale se auto-deduct hota hai</span>
+            </div>
+            <div class="add-stock-inline">
+              <input type="text" id="newItemName" placeholder="Naya item (e.g. Chai Patti)" />
+              <input type="number" id="newItemQty" placeholder="Qty" style="width: 80px;" />
+              <button id="addItemBtn" class="btn btn-primary">+ Add Item</button>
+            </div>
+          </div>
+          <div id="inventoryGrid" class="inventory-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: WHATSAPP STUDIO -->
+      <section id="tab-whatsapp" class="tab-view">
+        <div class="wa-studio-grid">
+          <div class="card panel">
+            <div class="panel-header">
+              <h3>💬 AI Message Composer</h3>
+              <span class="badge-green">Auto-Drafted</span>
+            </div>
+            <textarea id="waPreview" rows="6"></textarea>
+            <div class="wa-actions">
+              <button id="copyWaBtn" class="btn btn-secondary">📋 Copy Message</button>
+              <button id="sendWaBtn" class="btn btn-whatsapp">Send on WhatsApp ↗</button>
+            </div>
+          </div>
+
+          <div class="card panel">
+            <div class="panel-header">
+              <h3>🔔 Pending Udhaar Reminders</h3>
+              <span class="panel-meta">1-Click Draft</span>
+            </div>
+            <div id="pendingCustomersList" class="activity-list"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
